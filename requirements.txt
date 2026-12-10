@@ -1,0 +1,8 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+pymongo==4.11.3
+httpx[socks]==0.28.1
+Pillow==13.0.0
+python-multipart==0.0.32
+authlib==1.6.6
+itsdangerous==2.2.0

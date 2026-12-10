@@ -1,0 +1,33 @@
+name: Verify FreshSense
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start the application and persistent database
+        run: |
+          python scripts/configure.py
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+      - name: Install test clients
+        run: |
+          pip install httpx Pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify API and browser flows
+        env:
+          BASE_URL: http://127.0.0.1:8000
+        run: |
+          python tests/verify.py
+          python tests/browser_flow.py
+      - name: Stop services
+        if: always()
+        run: docker compose down

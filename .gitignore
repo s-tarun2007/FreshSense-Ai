@@ -1,0 +1,11 @@
+.local/
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.pth
+.venv/
+.pytest_cache/
+.vercel/
+.env.*
