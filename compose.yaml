@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mongo:7.0
+    command: ["mongod","--bind_ip_all","--nounixsocket"]
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: freshsense
+      MONGO_INITDB_ROOT_USERNAME: bootstrap
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Run python scripts/configure.py}
+      MONGO_USER: freshsense_app
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Run python scripts/configure.py}
+    volumes:
+      - mongo-data:/data/db
+      - ./deploy/init-mongo.js:/docker-entrypoint-initdb.d/10-create-user.js:ro
+    networks: [storage]
+    healthcheck:
+      test: ["CMD","mongosh","--quiet","--eval","quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [storage, default]
+    environment:
+      MONGO_URI: mongodb://db:27017
+      MONGO_DB: freshsense
+      MONGO_USER: freshsense_app
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?Run python scripts/configure.py}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      WORKSPACE_TIMEZONE: ${WORKSPACE_TIMEZONE:-Asia/Kolkata}
+networks:
+  storage:
+    internal: true
+volumes:
+  mongo-data:
