@@ -48,6 +48,14 @@ The server binds each device to its registered owner and zone. Revoking its toke
 - **Google sign-in** uses OpenID Connect. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` together with `PUBLIC_URL` and `SESSION_SECRET`. In Google Cloud, register the exact redirect URI `<PUBLIC_URL>/api/auth/callback` and restart the app. OAuth accounts are separate from local password accounts. Email/password sign-in works without provider credentials.
 - **API reference** is served at `/docs`. Readiness is available at `/api/health`. A missing checkpoint or catalogue outage returns an actionable error.
 
+## Vercel deployment
+
+Use the repository root of the branch containing the application. The Container preset in `vercel.json` builds the same Dockerfile used by the integration tests, including React, FastAPI, Tesseract and the pinned image classifier. It routes requests to port 8000 and enables secure session cookies.
+
+Connect a persistent MongoDB database to the production environment. The application accepts the Atlas integration variable `MONGODB_URI` or an explicit `MONGO_URI`. The database name is `freshsense` by default and can be set with `MONGO_DB`. For Google sign-in, configure the provider and canonical HTTPS origin as described above.
+
+After the project is linked and database access is configured, deploy the application branch with `vercel deploy --prod`. On the resulting production domain, check `/api/health`, create a workspace, add a batch, upload the reference photo and reopen the observation after reloading.
+
 ## Development and verification
 
 Use Python 3.12, MongoDB 7, Tesseract with English language data, Node.js 22 and npm. In an activated Python environment:

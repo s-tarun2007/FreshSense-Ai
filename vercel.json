@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "container",
+  "env": {
+    "PORT": "8000",
+    "COOKIE_SECURE": "1"
+  }
+}

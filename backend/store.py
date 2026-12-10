@@ -17,8 +17,11 @@ def db():
             "password": os.environ["MONGO_PASSWORD"],
             "authSource": os.getenv("MONGO_DB", "freshsense"),
         }
+    uri = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI")
+    if not uri and os.getenv("VERCEL") == "1":
+        raise RuntimeError("Connect a MongoDB database to the Vercel project.")
     client = MongoClient(
-        os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017"),
+        uri or "mongodb://127.0.0.1:27017",
         tz_aware=True,
         serverSelectionTimeoutMS=4500,
         **credentials,

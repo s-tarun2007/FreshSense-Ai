@@ -1,0 +1,12 @@
+.git/
+.vercel/
+.env
+.env.*
+.local/
+.venv/
+.ruff_cache/
+**/__pycache__/
+**/node_modules/
+frontend/dist/
+models/
+tests/

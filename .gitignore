@@ -7,3 +7,5 @@ __pycache__/
 *.pth
 .venv/
 .pytest_cache/
+.vercel/
+.env.*
